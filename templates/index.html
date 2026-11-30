@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Language Translation Tool | CodeAlpha AI Internship</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body>
+  <div class="page-wrapper">
+    <header class="app-header">
+      <div class="badge">CodeAlpha AI Internship &bull; Task 1</div>
+      <h1>Language Translation Tool</h1>
+      <p class="subtitle">
+        Real-time multi-language translation powered by MyMemory Translation API
+      </p>
+    </header>
+
+    <main class="translator-card" aria-label="Language Translator">
+      <!-- Language Selection Bar -->
+      <section class="language-bar" aria-label="Language selection">
+        <div class="select-group">
+          <label for="sourceLang">From</label>
+          <div class="select-wrapper">
+            <select id="sourceLang" aria-label="Source language">
+              <option value="en" selected>English</option>
+              <option value="hi">Hindi (हिन्दी)</option>
+              <option value="gu">Gujarati (ગુજરાતી)</option>
+              <option value="mr">Marathi (मराठी)</option>
+              <option value="fr">French (Français)</option>
+              <option value="de">German (Deutsch)</option>
+              <option value="es">Spanish (Español)</option>
+              <option value="ja">Japanese (日本語)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" id="swapBtn" class="swap-btn" title="Swap languages"
+          aria-label="Swap source and target languages">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 7H4M4 7L8 3M4 7L8 11" />
+            <path d="M8 17H20M20 17L16 13M20 17L16 21" />
+          </svg>
+        </button>
+
+        <div class="select-group">
+          <label for="targetLang">To</label>
+          <div class="select-wrapper">
+            <select id="targetLang" aria-label="Target language">
+              <option value="en">English</option>
+              <option value="hi" selected>Hindi (हिन्दी)</option>
+              <option value="gu">Gujarati (ગુજરાતી)</option>
+              <option value="mr">Marathi (मराठी)</option>
+              <option value="fr">French (Français)</option>
+              <option value="de">German (Deutsch)</option>
+              <option value="es">Spanish (Español)</option>
+              <option value="ja">Japanese (日本語)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Text Panels -->
+      <section class="panels-grid">
+        <!-- Source Input Panel -->
+        <div class="text-panel">
+          <div class="panel-header">
+            <span class="panel-label" id="sourceLabel">Source Text</span>
+            <span class="char-counter" id="charCount">0 / 500</span>
+          </div>
+          <textarea id="sourceText" class="text-area" placeholder="Enter text to translate..." maxlength="500" rows="7"
+            aria-labelledby="sourceLabel"></textarea>
+          <div class="panel-footer">
+            <span class="shortcut-hint">Tip: Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to translate</span>
+            <button type="button" id="clearBtn" class="btn btn-ghost" aria-label="Clear text">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M3 6h18" />
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+              </svg>
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Translated Output Panel -->
+        <div class="text-panel output-panel">
+          <div class="panel-header">
+            <span class="panel-label" id="targetLabel">Translated Text</span>
+            <div id="loadingIndicator" class="loading-indicator hidden" role="status" aria-live="polite">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Translating...</span>
+            </div>
+          </div>
+          <textarea id="targetText" class="text-area output-area" placeholder="Translation will appear here..." rows="7"
+            readonly aria-labelledby="targetLabel"></textarea>
+          <div class="panel-footer">
+            <span class="status-text" id="copyStatus" aria-live="polite"></span>
+            <button type="button" id="copyBtn" class="btn btn-secondary" disabled aria-label="Copy translated text">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+              </svg>
+              <span id="copyBtnText">Copy</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Error Alert Banner -->
+      <div id="errorMessage" class="error-banner hidden" role="alert" aria-live="assertive">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span id="errorText"></span>
+      </div>
+
+      <!-- Primary Action Bar -->
+      <div class="action-bar">
+        <button type="button" id="translateBtn" class="btn btn-primary">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m5 8 6 6" />
+            <path d="m4 14 6-6 2-3" />
+            <path d="M2 5h12" />
+            <path d="M7 2h1" />
+            <path d="m22 22-5-10-5 10" />
+            <path d="M14 18h6" />
+          </svg>
+          <span>Translate</span>
+        </button>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>Supports English, Hindi, Gujarati, Marathi, French, German, Spanish &amp; Japanese</p>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+
+</html>
